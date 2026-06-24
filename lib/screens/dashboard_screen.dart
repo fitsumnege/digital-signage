@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../repositories/product_repository.dart';
+//import '../repositories/product_repository.dart';//
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -15,7 +15,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   final _supabase = Supabase.instance.client;
 
   // Keeping this initialized to prevent breaking anything else structurally reliant on it
-  late final ProductRepository _repo;
+  // late final ProductRepository _repo;
 
   StreamSubscription<AuthState>? _authSubscription;
   late TabController _tabController;
@@ -40,7 +40,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   @override
   void initState() {
     super.initState();
-    _repo = ProductRepository(_supabase);
+    // _repo = ProductRepository(_supabase);
     _tabController = TabController(length: 2, vsync: this);
 
     _loadDeviceInventory();

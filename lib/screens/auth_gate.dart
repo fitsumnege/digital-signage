@@ -67,7 +67,7 @@ class _AuthGateState extends State<AuthGate> {
 
     // Direct traffic smoothly at startup based on database reality
     if (_userRole == 'super_admin') {
-      return const SuperAdminDashboard();
+      return const SuperAdminDashboardScreen();
     } else {
       return const TenantDashboard();
     }

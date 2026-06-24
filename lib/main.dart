@@ -10,9 +10,11 @@ import 'package:tv_player/screens/dashboard_screen.dart';
 import 'package:tv_player/screens/auth_gate.dart';
 import 'package:tv_player/screens/auth_screen.dart';
 
-import 'widgets/ticker_tape.dart';
-import 'widgets/menu_panel.dart';
-import 'widgets/ad_zone.dart';
+import '../widgets/ticker_tape.dart';
+import '../widgets/menu_panel.dart';
+import '../widgets/ad_zone.dart';
+import 'models/product_model.dart';
+import 'services/media_cache_manager.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,29 +25,6 @@ void main() async {
   );
 
   runApp(const TVApp());
-}
-
-class ProductModel {
-  final String id;
-  final String title;
-  final String price;
-  final String availabilityTag;
-
-  const ProductModel({
-    required this.id,
-    required this.title,
-    required this.price,
-    required this.availabilityTag,
-  });
-
-  factory ProductModel.fromMap(Map<String, dynamic> map) {
-    return ProductModel(
-      id: map['id']?.toString() ?? '',
-      title: map['title']?.toString() ?? 'Unnamed Item',
-      price: map['price']?.toString() ?? 'Price Pending',
-      availabilityTag: map['availability_tag']?.toString() ?? 'all',
-    );
-  }
 }
 
 class PromotionModel {
@@ -111,6 +90,8 @@ class SmartSignageScreen extends StatefulWidget {
 }
 
 class _SmartSignageScreenState extends State<SmartSignageScreen> {
+  Map<String, dynamic>? _activeGlobalCampaign;
+  dynamic _globalCampaignListener;
   final _supabase = Supabase.instance.client;
   int _currentPage = 0;
   final int _itemsPerPage = 3;
@@ -181,6 +162,14 @@ class _SmartSignageScreenState extends State<SmartSignageScreen> {
     _clockSyncTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
       _updateActiveTimeSlot();
     });
+  }
+
+  Future<void> _logAdImpression(String campaignId) async {
+    try {
+      debugPrint('Ad impression logged: $campaignId');
+    } catch (e) {
+      debugPrint('Ad impression error: $e');
+    }
   }
 
   void _updateActiveTimeSlot() {
@@ -296,20 +285,24 @@ class _SmartSignageScreenState extends State<SmartSignageScreen> {
 
       // Log impression exactly once
       if (_activeGlobalCampaign != null) {
-      final String imageUrl = _activeGlobalCampaign!['media_url'];
-      final String campaignId = _activeGlobalCampaign!['id'].toString();
+        final String imageUrl = _activeGlobalCampaign!['media_url'];
+        final String campaignId = _activeGlobalCampaign!['id'].toString();
 
-      if (_lastLoggedCampaignId != campaignId) {
-        _logAdImpression(campaignId);
-        _lastLoggedCampaignId = campaignId;
+        if (_lastLoggedCampaignId != campaignId) {
+          _logAdImpression(campaignId);
+          _lastLoggedCampaignId = campaignId;
+        }
       }
 
       return Scaffold(
         body: FutureBuilder<String>(
           future: MediaCacheManager.getOrDownload(imageUrl),
           builder: (context, snapshot) {
-            if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-            return Center(child: Image.file(File(snapshot.data!), fit: BoxFit.contain));
+            if (!snapshot.hasData)
+              return const Center(child: CircularProgressIndicator());
+            return Center(
+              child: Image.file(File(snapshot.data!), fit: BoxFit.contain),
+            );
           },
         ),
       );

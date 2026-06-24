@@ -10,9 +10,9 @@ import 'package:tv_player/screens/dashboard_screen.dart';
 import 'package:tv_player/screens/auth_gate.dart';
 import 'package:tv_player/screens/auth_screen.dart';
 
-import 'widgets/ticker_tape.dart';
-import 'widgets/menu_panel.dart';
-import 'widgets/ad_zone.dart';
+import '../widgets/ticker_tape.dart';
+import '../widgets/menu_panel.dart';
+import '../widgets/ad_zone.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
